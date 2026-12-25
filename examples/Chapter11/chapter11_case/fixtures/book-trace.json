@@ -1,0 +1,32 @@
+{
+  "trace_id": "tr-storage-location-002",
+  "task": {
+    "id": "add_storage_location",
+    "summary": "部品テーブルへ保管場所列を追加"
+  },
+  "skill": {
+    "id": "sqlite-schema-change-core",
+    "version": 1
+  },
+  "model": "external-commercial",
+  "outcome": {
+    "status": "failed",
+    "error_type": "duplicate_column",
+    "message": "duplicate column name: storage_location",
+    "confirmed": true
+  },
+  "events": [
+    {
+      "type": "migration",
+      "attempt": 1,
+      "status": "passed"
+    },
+    {
+      "type": "migration",
+      "attempt": 2,
+      "status": "failed",
+      "error": "duplicate column name: storage_location"
+    }
+  ],
+  "related_key": "sqlite-schema-change-core@1:duplicate_column"
+}

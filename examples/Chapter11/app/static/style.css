@@ -1,0 +1,93 @@
+/* NFR-01: スマートフォン(幅375px以上)で横スクロールなしに操作できるようにする */
+html,
+body {
+  overflow-x: hidden;
+}
+
+/* 主要操作のタップ領域は 44px 以上 */
+.tap-target,
+.btn,
+.form-control,
+.form-select,
+.navbar-nav .nav-link,
+.page-link {
+  min-height: 44px;
+}
+
+.btn,
+.navbar-nav .nav-link,
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-sm {
+  min-height: 44px;
+  padding-inline: 0.9rem;
+}
+
+.navbar-toggler {
+  min-width: 48px;
+  min-height: 44px;
+}
+
+/* ナビゲーションリンクのコントラストを確保する */
+.navbar-dark .navbar-nav .nav-link {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.navbar-dark .navbar-nav .nav-link.active {
+  font-weight: 700;
+}
+
+/* 幅の広い表はコンテナ内でのみ横スクロールさせる */
+.table-responsive {
+  max-width: 100%;
+}
+
+/* 発注点割れ・在庫切れの強調表示 (FR-07) */
+tr.row-below-reorder {
+  background-color: #fff3cd;
+}
+
+tr.row-out-of-stock {
+  background-color: #f8d7da;
+}
+
+.stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (max-width: 575.98px) {
+  .stat-card .stat-value {
+    font-size: 1.6rem;
+  }
+}
+
+/* スマートフォンでは操作ボタンを縦積みにして押しやすくする */
+@media (max-width: 575.98px) {
+  .actions-stack .btn {
+    width: 100%;
+  }
+
+  .user-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: stretch;
+  }
+
+  .user-actions form,
+  .user-actions .btn {
+    width: 100%;
+  }
+}

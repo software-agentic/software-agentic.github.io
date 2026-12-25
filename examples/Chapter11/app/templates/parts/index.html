@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}在庫一覧 | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">在庫一覧</h1>
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('parts.create') }}">部品を登録</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('parts.import_csv') }}">CSV一括登録</a>
+    </div>
+  </div>
+
+  <form method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="q" class="form-label small mb-1">型番・品名・カテゴリで検索</label>
+        <input type="search" class="form-control" id="q" name="q" value="{{ keyword }}" placeholder="キーワードを入力" />
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="category" class="form-label small mb-1">カテゴリ</label>
+        <select class="form-select" id="category" name="category">
+          <option value="">すべて</option>
+          {% for c in categories %}
+            <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="status" class="form-label small mb-1">在庫状態</label>
+        <select class="form-select" id="status" name="status">
+          <option value="">すべて</option>
+          <option value="below" {% if status == 'below' %}selected{% endif %}>発注点割れ</option>
+          <option value="out" {% if status == 'out' %}selected{% endif %}>在庫切れ</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">検索</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">型番</th>
+            <th scope="col">品名</th>
+            <th scope="col" class="d-none d-md-table-cell">カテゴリ</th>
+            <th scope="col" class="text-end text-nowrap">在庫</th>
+            <th scope="col" class="text-end d-none d-sm-table-cell">発注点</th>
+            <th scope="col" class="d-none d-lg-table-cell">保管場所</th>
+            <th scope="col" class="d-none d-sm-table-cell">状態</th>
+            <th scope="col" class="text-end">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for part in parts %}
+            <tr class="{% if part.is_out_of_stock %}row-out-of-stock{% elif part.is_below_reorder_point %}row-below-reorder{% endif %}">
+              <td class="text-nowrap"><a href="{{ url_for('parts.detail', part_id=part.id) }}">{{ part.part_number }}</a></td>
+              <td>
+                {{ part.name }}
+                <div class="d-sm-none mt-1">
+                  {% if part.is_out_of_stock %}
+                    <span class="badge text-bg-danger">在庫切れ</span>
+                  {% elif part.is_below_reorder_point %}
+                    <span class="badge text-bg-warning">発注点割れ</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td class="d-none d-md-table-cell">{{ part.category }}</td>
+              <td class="text-end fw-semibold">{{ part.quantity }}</td>
+              <td class="text-end d-none d-sm-table-cell">{{ part.reorder_point }}</td>
+              <td class="d-none d-lg-table-cell">{{ part.location }}</td>
+              <td class="d-none d-sm-table-cell">
+                {% if part.is_out_of_stock %}
+                  <span class="badge text-bg-danger">在庫切れ</span>
+                {% elif part.is_below_reorder_point %}
+                  <span class="badge text-bg-warning">発注点割れ</span>
+                {% else %}
+                  <span class="badge text-bg-success">正常</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-success" href="{{ url_for('transactions.create', part_id=part.id, tx_type='in') }}">入庫</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('transactions.create', part_id=part.id, tx_type='out') }}">出庫</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center text-muted py-4">該当する部品がありません。</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <nav class="mt-3" aria-label="ページ送り">
+      <ul class="pagination justify-content-center flex-wrap">
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page_num %}
+            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('parts.index', q=keyword, category=category, status=status, page=page_num) }}">{{ page_num }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock %}

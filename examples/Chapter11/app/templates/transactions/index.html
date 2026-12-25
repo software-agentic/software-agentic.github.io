@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}入出庫履歴 | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">入出庫履歴</h1>
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('transactions.create') }}">入出庫を登録</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('transactions.export_csv', **request.args) }}">CSVエクスポート</a>
+    </div>
+  </div>
+
+  <form method="get" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="part_id" class="form-label small mb-1">部品</label>
+        <select class="form-select" id="part_id" name="part_id">
+          <option value="">すべて</option>
+          {% for part in parts %}
+            <option value="{{ part.id }}" {% if filters['part_id'] == part.id | string %}selected{% endif %}>{{ part.part_number }} / {{ part.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="date_from" class="form-label small mb-1">開始日</label>
+        <input type="date" class="form-control" id="date_from" name="date_from" value="{{ filters['date_from'] }}" />
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="date_to" class="form-label small mb-1">終了日</label>
+        <input type="date" class="form-control" id="date_to" name="date_to" value="{{ filters['date_to'] }}" />
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="operator" class="form-label small mb-1">担当者</label>
+        <input type="text" class="form-control" id="operator" name="operator" value="{{ filters['operator'] }}" />
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="tx_type" class="form-label small mb-1">区分</label>
+        <select class="form-select" id="tx_type" name="tx_type">
+          <option value="">すべて</option>
+          <option value="in" {% if filters['tx_type'] == 'in' %}selected{% endif %}>入庫</option>
+          <option value="out" {% if filters['tx_type'] == 'out' %}selected{% endif %}>出庫</option>
+        </select>
+      </div>
+      <div class="col-12 d-grid d-sm-flex gap-2 actions-stack">
+        <button type="submit" class="btn btn-primary">絞り込む</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('transactions.index') }}">条件をクリア</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">日時</th>
+            <th scope="col">区分</th>
+            <th scope="col">部品</th>
+            <th scope="col" class="text-end">数量</th>
+            <th scope="col" class="d-none d-sm-table-cell">担当者</th>
+            <th scope="col" class="d-none d-lg-table-cell">用途・備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in transactions %}
+            <tr>
+              <td class="text-nowrap small">{{ tx.occurred_at.strftime('%Y/%m/%d %H:%M') }}</td>
+              <td><span class="badge {{ 'text-bg-success' if tx.tx_type == 'in' else 'text-bg-secondary' }}">{{ tx.type_label }}</span></td>
+              <td>
+                <a href="{{ url_for('parts.detail', part_id=tx.part.id) }}">{{ tx.part.part_number }}</a>
+                <div class="small text-muted">{{ tx.part.name }}</div>
+              </td>
+              <td class="text-end fw-semibold">{{ tx.quantity }}</td>
+              <td class="small d-none d-sm-table-cell">{{ tx.operator }}</td>
+              <td class="small d-none d-lg-table-cell">{{ tx.note }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">該当する履歴がありません。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <nav class="mt-3" aria-label="ページ送り">
+      <ul class="pagination justify-content-center flex-wrap">
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+          {% if page_num %}
+            <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('transactions.index', page=page_num, **filters) }}">{{ page_num }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock %}

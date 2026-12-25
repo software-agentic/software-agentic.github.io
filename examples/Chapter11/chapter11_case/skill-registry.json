@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sqlite-schema-change-core",
+    "version": 1,
+    "capability": "inventory-schema-change",
+    "visibility": "public",
+    "allowed_models": ["external-commercial", "internal-local"],
+    "extends": null,
+    "path": "skills/sqlite-schema-change-core/v1",
+    "default_version": 1
+  },
+  {
+    "id": "sqlite-schema-change-core",
+    "version": 2,
+    "capability": "inventory-schema-change",
+    "visibility": "public",
+    "allowed_models": ["external-commercial", "internal-local"],
+    "extends": null,
+    "path": "skills/sqlite-schema-change-core/candidate-v2",
+    "default_version": 1
+  },
+  {
+    "id": "inventory-schema-internal",
+    "version": 1,
+    "capability": "inventory-schema-change",
+    "visibility": "internal",
+    "allowed_models": ["internal-local"],
+    "extends": "sqlite-schema-change-core",
+    "path": "skills/inventory-schema-internal/v1",
+    "default_version": 1
+  }
+]

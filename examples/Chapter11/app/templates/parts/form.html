@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set values = data or {
+  'part_number': part.part_number if part else '',
+  'name': part.name if part else '',
+  'category': part.category if part else '',
+  'unit_price': part.unit_price if part else 0,
+  'reorder_point': part.reorder_point if part else 0,
+  'location': part.location if part else '',
+  'note': part.note if part else '',
+} %}
+{% block title %}{{ '部品編集' if part else '部品登録' }} | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">{{ '部品を編集' if part else '部品を登録' }}</h1>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label for="part_number" class="form-label">型番 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="part_number" name="part_number" value="{{ values['part_number'] }}" required />
+            <div class="form-text">システム内で一意である必要があります。</div>
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="name" class="form-label">品名 <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="name" name="name" value="{{ values['name'] }}" required />
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="category" class="form-label">カテゴリ</label>
+            <input type="text" class="form-control" id="category" name="category" value="{{ values['category'] }}" />
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="unit_price" class="form-label">単価（円）</label>
+            <input type="number" min="0" step="1" inputmode="numeric" class="form-control" id="unit_price" name="unit_price" value="{{ values['unit_price'] }}" />
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="reorder_point" class="form-label">発注点</label>
+            <input type="number" min="0" step="1" inputmode="numeric" class="form-control" id="reorder_point" name="reorder_point" value="{{ values['reorder_point'] }}" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="location" class="form-label">保管場所</label>
+            <input type="text" class="form-control" id="location" name="location" value="{{ values['location'] }}" />
+          </div>
+          <div class="col-12">
+            <label for="note" class="form-label">備考</label>
+            <textarea class="form-control" id="note" name="note" rows="3">{{ values['note'] }}</textarea>
+          </div>
+        </div>
+        <div class="d-grid d-sm-flex gap-2 mt-4 actions-stack">
+          <button type="submit" class="btn btn-primary">{{ '更新する' if part else '登録する' }}</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('parts.detail', part_id=part.id) if part else url_for('parts.index') }}">キャンセル</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

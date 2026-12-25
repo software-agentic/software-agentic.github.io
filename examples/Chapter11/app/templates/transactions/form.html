@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}入出庫登録 | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">入出庫の登録</h1>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="mb-3">
+          <span class="form-label d-block">区分 <span class="text-danger">*</span></span>
+          <div class="btn-group w-100" role="group" aria-label="区分">
+            <input type="radio" class="btn-check" name="tx_type" id="tx_in" value="in" {% if tx_type != 'out' %}checked{% endif %} />
+            <label class="btn btn-outline-success" for="tx_in">入庫</label>
+            <input type="radio" class="btn-check" name="tx_type" id="tx_out" value="out" {% if tx_type == 'out' %}checked{% endif %} />
+            <label class="btn btn-outline-primary" for="tx_out">出庫</label>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="part_id" class="form-label">部品 <span class="text-danger">*</span></label>
+          <select class="form-select" id="part_id" name="part_id" required>
+            <option value="">選択してください</option>
+            {% for part in parts %}
+              <option value="{{ part.id }}" {% if part.id == part_id %}selected{% endif %}>
+                {{ part.part_number }} / {{ part.name }}（現在庫: {{ part.quantity }}）
+              </option>
+            {% endfor %}
+          </select>
+          {% if not parts %}
+            <div class="form-text text-danger">部品が登録されていません。先に<a href="{{ url_for('parts.create') }}">部品を登録</a>してください。</div>
+          {% endif %}
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-4">
+            <label for="quantity" class="form-label">数量 <span class="text-danger">*</span></label>
+            <input type="number" class="form-control form-control-lg" id="quantity" name="quantity" min="1" step="1" inputmode="numeric" value="{{ form.get('quantity', '1') }}" required />
+          </div>
+          <div class="col-12 col-md-4">
+            <label for="operator" class="form-label">担当者</label>
+            <input type="text" class="form-control" id="operator" name="operator" value="{{ form.get('operator', current_user.label) }}" />
+          </div>
+          <div class="col-12 col-md-4">
+            <label for="occurred_at" class="form-label">日時</label>
+            <input type="datetime-local" class="form-control" id="occurred_at" name="occurred_at" value="{{ form.get('occurred_at', '') }}" />
+            <div class="form-text">空欄の場合は現在日時を記録します。</div>
+          </div>
+          <div class="col-12">
+            <label for="note" class="form-label">用途・備考</label>
+            <textarea class="form-control" id="note" name="note" rows="2">{{ form.get('note', '') }}</textarea>
+          </div>
+        </div>
+
+        <div class="d-grid d-sm-flex gap-2 mt-4 actions-stack">
+          <button type="submit" class="btn btn-primary btn-lg">登録する</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('transactions.index') }}">キャンセル</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

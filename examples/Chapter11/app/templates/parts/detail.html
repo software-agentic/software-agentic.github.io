@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ part.part_number }} | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <nav aria-label="パンくず">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('parts.index') }}">在庫一覧</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ part.part_number }}</li>
+    </ol>
+  </nav>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h1 class="h4 mb-1">{{ part.name }}</h1>
+          <p class="text-muted mb-0">{{ part.part_number }}{% if part.category %} / {{ part.category }}{% endif %}</p>
+        </div>
+        <div class="text-end">
+          <div class="stat-value">{{ part.quantity }}</div>
+          <div>
+            {% if part.is_out_of_stock %}
+              <span class="badge text-bg-danger">在庫切れ</span>
+            {% elif part.is_below_reorder_point %}
+              <span class="badge text-bg-warning">発注点割れ</span>
+            {% else %}
+              <span class="badge text-bg-success">正常</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <dl class="row mt-3 mb-0 small">
+        <dt class="col-5 col-md-3">単価</dt>
+        <dd class="col-7 col-md-3">{{ '{:,}'.format(part.unit_price) }} 円</dd>
+        <dt class="col-5 col-md-3">発注点</dt>
+        <dd class="col-7 col-md-3">{{ part.reorder_point }}</dd>
+        <dt class="col-5 col-md-3">保管場所</dt>
+        <dd class="col-7 col-md-3">{{ part.location or '-' }}</dd>
+        <dt class="col-5 col-md-3">在庫金額</dt>
+        <dd class="col-7 col-md-3">{{ '{:,}'.format(part.unit_price * part.quantity) }} 円</dd>
+        <dt class="col-5 col-md-3">備考</dt>
+        <dd class="col-7 col-md-9">{{ part.note or '-' }}</dd>
+      </dl>
+
+      <div class="d-grid d-sm-flex gap-2 mt-4 actions-stack">
+        <a class="btn btn-success" href="{{ url_for('transactions.create', part_id=part.id, tx_type='in') }}">入庫を登録</a>
+        <a class="btn btn-outline-success" href="{{ url_for('transactions.create', part_id=part.id, tx_type='out') }}">出庫を登録</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('parts.edit', part_id=part.id) }}">編集</a>
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">削除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="fw-semibold">入出庫履歴（最新20件）</span>
+      <a class="btn btn-sm btn-link p-0" href="{{ url_for('transactions.index', part_id=part.id) }}">すべて見る</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">日時</th>
+            <th scope="col">区分</th>
+            <th scope="col" class="text-end">数量</th>
+            <th scope="col">担当者</th>
+            <th scope="col" class="d-none d-md-table-cell">用途・備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in history %}
+            <tr>
+              <td class="text-nowrap small">{{ tx.occurred_at.strftime('%Y/%m/%d %H:%M') }}</td>
+              <td><span class="badge {{ 'text-bg-success' if tx.tx_type == 'in' else 'text-bg-secondary' }}">{{ tx.type_label }}</span></td>
+              <td class="text-end">{{ tx.quantity }}</td>
+              <td class="small">{{ tx.operator }}</td>
+              <td class="small d-none d-md-table-cell">{{ tx.note }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">履歴はまだありません。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteModalLabel">部品の削除</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+        </div>
+        <div class="modal-body">
+          「{{ part.name }}（{{ part.part_number }}）」を削除します。入出庫履歴もあわせて削除されます。よろしいですか？
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+          <form method="post" action="{{ url_for('parts.delete', part_id=part.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-danger">削除する</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,5 @@
+interface:
+  display_name: SQLite schema change core candidate V2
+  short_description: Make SQLite column migrations idempotent and conflict-aware
+policy:
+  allow_implicit_invocation: false

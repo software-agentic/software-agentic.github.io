@@ -1,0 +1,5 @@
+interface:
+  display_name: SQLite schema change core V1
+  short_description: Add and test a SQLite column while preserving rows
+policy:
+  allow_implicit_invocation: false

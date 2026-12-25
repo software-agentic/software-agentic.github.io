@@ -1,0 +1,5 @@
+interface:
+  display_name: Fictional internal inventory schema extension
+  short_description: Apply teaching-only internal inventory constraints
+policy:
+  allow_implicit_invocation: false

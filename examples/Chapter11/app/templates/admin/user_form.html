@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}ユーザー追加 | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">ユーザーを追加</h1>
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label for="username" class="form-label">ユーザーID <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="username" name="username" value="{{ data['username'] }}" autocomplete="off" required />
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="display_name" class="form-label">表示名</label>
+            <input type="text" class="form-control" id="display_name" name="display_name" value="{{ data['display_name'] }}" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="password" class="form-label">初期パスワード <span class="text-danger">*</span></label>
+            <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" required />
+            <div class="form-text">8文字以上で入力してください。</div>
+          </div>
+          <div class="col-12 col-md-6">
+            <label for="role" class="form-label">権限</label>
+            <select class="form-select" id="role" name="role">
+              <option value="user" {% if data['role'] == 'user' %}selected{% endif %}>一般</option>
+              <option value="admin" {% if data['role'] == 'admin' %}selected{% endif %}>管理者</option>
+            </select>
+          </div>
+        </div>
+        <div class="d-grid d-sm-flex gap-2 mt-4 actions-stack">
+          <button type="submit" class="btn btn-primary">追加する</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('admin.users') }}">キャンセル</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

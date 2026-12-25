@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}ダッシュボード | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">ダッシュボード</h1>
+
+  <div class="row g-2 g-md-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100 shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">総部品点数</p>
+          <p class="stat-value mb-0">{{ total_parts }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100 shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">総在庫数</p>
+          <p class="stat-value mb-0">{{ total_quantity }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100 shadow-sm border-danger-subtle">
+        <div class="card-body">
+          <p class="text-muted small mb-1">在庫切れ</p>
+          <p class="stat-value mb-0 text-danger">{{ out_of_stock }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100 shadow-sm border-warning-subtle">
+        <div class="card-body">
+          <p class="text-muted small mb-1">発注点割れ</p>
+          <p class="stat-value mb-0 text-warning-emphasis">{{ below_reorder }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-grid d-sm-flex gap-2 mb-4 actions-stack">
+    <a class="btn btn-primary" href="{{ url_for('transactions.create', tx_type='in') }}">入庫を登録</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('transactions.create', tx_type='out') }}">出庫を登録</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('parts.index') }}">在庫を検索</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-7">
+      <div class="card shadow-sm h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">直近の入出庫履歴（5件）</span>
+          <a class="btn btn-sm btn-link p-0" href="{{ url_for('transactions.index') }}">すべて見る</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">日時</th>
+                <th scope="col">区分</th>
+                <th scope="col">部品</th>
+                <th scope="col" class="text-end">数量</th>
+                <th scope="col">担当者</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for tx in recent_transactions %}
+                <tr>
+                  <td class="text-nowrap small">{{ tx.occurred_at.strftime('%m/%d %H:%M') }}</td>
+                  <td>
+                    <span class="badge {{ 'text-bg-success' if tx.tx_type == 'in' else 'text-bg-secondary' }}">{{ tx.type_label }}</span>
+                  </td>
+                  <td>
+                    <a href="{{ url_for('parts.detail', part_id=tx.part.id) }}">{{ tx.part.part_number }}</a>
+                    <div class="small text-muted">{{ tx.part.name }}</div>
+                  </td>
+                  <td class="text-end">{{ tx.quantity }}</td>
+                  <td class="small">{{ tx.operator }}</td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-4">入出庫履歴はまだありません。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="card shadow-sm h-100">
+        <div class="card-header fw-semibold">要発注の部品</div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">型番 / 品名</th>
+                <th scope="col" class="text-end">在庫</th>
+                <th scope="col" class="text-end">発注点</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for part in alert_parts %}
+                <tr class="{{ 'row-out-of-stock' if part.is_out_of_stock else 'row-below-reorder' }}">
+                  <td>
+                    <a href="{{ url_for('parts.detail', part_id=part.id) }}">{{ part.part_number }}</a>
+                    <div class="small text-muted">{{ part.name }}</div>
+                  </td>
+                  <td class="text-end fw-semibold">{{ part.quantity }}</td>
+                  <td class="text-end">{{ part.reorder_point }}</td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-4">発注点を割っている部品はありません。</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
