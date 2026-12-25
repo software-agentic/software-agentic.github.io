@@ -1,0 +1,74 @@
+name: Chapter ZIPs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/**'
+      - 'LICENSE*'
+      - '.github/workflows/chapter-zips.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chapter-zips
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build and verify chapter ZIPs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import os, re, subprocess
+
+          out = Path(os.environ["RUNNER_TEMP"]) / "chapter-zips"
+          out.mkdir(exist_ok=True)
+          files = [Path(os.fsdecode(p)) for p in
+                   subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0") if p]
+          groups = {}
+          for f in files:
+              if (len(f.parts) >= 3 and f.parts[0] == "examples"
+                      and re.fullmatch(r"Chapter[0-9]+", f.parts[1])):
+                  groups.setdefault(f.parts[1], []).append(f)
+          if not groups:
+              raise SystemExit("No examples/Chapter<number>/ folders found")
+          for chapter, members in sorted(groups.items()):
+              path = out / (chapter + ".zip")
+              with ZipFile(path, "w", compression=ZIP_DEFLATED) as z:
+                  for f in members:
+                      if f.is_symlink() or not f.is_file():
+                          raise SystemExit(f"Unsupported entry: {f}")
+                      z.write(f, f.relative_to("examples"))
+                  for f in files:
+                      if len(f.parts) == 1 and f.name.startswith("LICENSE") and f.is_file() and not f.is_symlink():
+                          if Path("examples", chapter, f.name) not in members:
+                              z.write(f, chapter + "/" + f.name)
+              with ZipFile(path) as z:
+                  if z.testzip() is not None:
+                      raise SystemExit(f"Invalid ZIP: {path}")
+                  print(path.name, len(z.namelist()), "files")
+          PY
+
+      - name: Publish a new release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="examples-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" "$RUNNER_TEMP"/chapter-zips/*.zip \
+            --target "$GITHUB_SHA" --latest \
+            --title "章別サンプルコード #${GITHUB_RUN_NUMBER}" \
+            --notes "必要な章の ChapterXX.zip を Assets からダウンロードしてください。"
