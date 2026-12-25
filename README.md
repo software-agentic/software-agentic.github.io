@@ -12,7 +12,7 @@
 
 - Chapter 1. 生成AIとエージェンティックAIの基礎
 - Chapter 2. エージェント時代の開発プロセスとマネジメント
-- Chapter 3. [エージェンティックAIによる企画](examples/Chapter3/)
+- Chapter 3. [エージェンティックAIによる企画](examples/Chapter3/P2_外部環境分析/)
 - Chapter 4. エージェンティックAIによる要求工学
 - Chapter 5. エージェンティックAIによる設計
 - Chapter 6. エージェンティックAIによる実装
