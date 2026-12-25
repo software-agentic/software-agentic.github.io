@@ -1,0 +1,35 @@
+# 実行日: 2026-08-17  追加試行3
+# example_search_calc.py のプロンプトから「（Batch APIや長文コンテキストの割増・割引は考慮しない）」を削除した変種
+$ fnox exec -- uv run example_search_calc_no_limit.py
+User> OpenAI公式のAPI pricingを検索し、gpt-5.6-lunaの標準の入力100万トークン単価と出力100万トークン単価を調べてください。入力250万トークン、出力80万トークンの場合の合計料金を python tool で計算し、参照URLも示してください。
+Bot> OpenAI公式の価格表によると、**GPT-5.6 Luna（Standard・短いコンテキスト）の標準単価**は次のとおりです。
+
+- 入力：**$0.20 / 100万トークン**
+- 出力：**$1.20 / 100万トークン**
+
+ただし、入力が**272Kトークンを超える場合**は、リクエスト全体に長文コンテキスト料金が適用されます。
+
+- 長文入力：$0.40 / 100万トークン（標準の2倍）
+- 長文出力：$1.80 / 100万トークン（標準の1.5倍）
+
+## 計算
+
+入力250万トークン、出力80万トークンの場合：
+
+```text
+入力料金 = 2.5 × $0.40 = $1.00
+出力料金 = 0.8 × $1.80 = $1.44
+
+合計 = $1.00 + $1.44 = $2.44
+```
+
+したがって、**合計料金は $2.44** です。
+
+なお、272K超の長文料金を考慮せず、短いコンテキストの標準単価だけで計算すると、$1.46になります。しかし今回の入力は250万トークンのため、公式ルール上は**$2.44**が適用されます。
+
+### 参照URL
+
+- [OpenAI API Pricing](https://developers.openai.com/api/docs/pricing)
+- [GPT-5.6 Luna Model | OpenAI API](https://developers.openai.com/api/docs/models/gpt-5.6-luna)
+- [GPT-5.6 で価格性能のフロンティアを前進 - OpenAI](https://openai.com/ja-JP/index/advancing-the-price-performance-frontier-with-gpt-5-6)
+(exit: 0)

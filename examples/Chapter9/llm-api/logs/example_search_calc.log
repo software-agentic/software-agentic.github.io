@@ -1,0 +1,26 @@
+# 実行日: 2026-08-17
+$ fnox exec -- uv run llm-api/example_search_calc.py
+User> OpenAI公式のAPI pricingを検索し、gpt-5.6-lunaの標準の入力100万トークン単価と出力100万トークン単価を調べてください（Batch APIや長文コンテキストの割増・割引は考慮しない）。入力250万トークン、出力80万トークンの場合の合計料金を python tool で計算し、参照URLも示してください。
+Bot> OpenAI公式のAPI Pricingによると、**gpt-5.6-luna の標準（Short context）料金**は次のとおりです。
+
+- 入力：**$0.20 / 100万トークン**
+- 出力：**$1.20 / 100万トークン**
+
+計算：
+
+```text
+入力料金 = 250万 ÷ 100万 × $0.20 = $0.50
+出力料金 = 80万 ÷ 100万 × $1.20 = $0.96
+
+合計 = $0.50 + $0.96 = $1.46
+```
+
+**合計料金：$1.46**
+
+Batch API、キャッシュ、長文コンテキスト料金、Fastモードなどは考慮していません。
+
+参照URL：
+
+- [OpenAI API Pricing（公式）](https://developers.openai.com/api/docs/pricing)
+- [GPT-5.6 で価格性能のフロンティアを前進（OpenAI公式）](https://openai.com/ja-JP/index/advancing-the-price-performance-frontier-with-gpt-5-6)
+(exit: 0)

@@ -1,0 +1,15 @@
+# 実行日: 2026-08-17
+$ fnox exec -- uv run llm-api/example_code_interpreter.py
+User> 123456789 * 987654321 を python tool で計算し、計算式と結果を示してください。
+Bot> 計算式：
+
+```python
+123456789 * 987654321
+```
+
+結果：
+
+```text
+121932631112635269
+```
+(exit: 0)

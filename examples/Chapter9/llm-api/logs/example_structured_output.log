@@ -1,0 +1,6 @@
+# 実行日: 2026-08-17
+$ fnox exec -- uv run llm-api/example_structured_output.py
+User> a=123456789, b=987654321 をJSON形式に変換してください。
+JSON> {'a': 123456789, 'b': 987654321}
+Result> 121932631112635269
+(exit: 0)

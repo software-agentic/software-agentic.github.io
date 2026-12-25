@@ -1,0 +1,28 @@
+# 実行日: 2026-08-17
+$ fnox exec -- uv run mcp-skills/example_own_server.py
+⚠ claude.ai connectors are disabled because ANTHROPIC_API_KEY or another auth source is set and takes precedence over your claude.ai login · Unset it to load your organization's connectors
+Bot> ## 調査結果
+
+OpenAI公式サイト（Models / Pricingページ）によると、**GPT-5.6 Luna** の標準（Standard、短文コンテキスト）料金は以下の通りです（2026年7月30日の値下げ後、現在の価格）。
+
+| 項目 | 単価（100万トークンあたり） |
+|---|---|
+| 入力（Input） | $0.20 |
+| 出力（Output） | $1.20 |
+
+## 計算
+
+- 入力: 250万トークン = 2.5M tokens × $0.20/M = **$0.50**
+- 出力: 80万トークン = 0.8M tokens × $1.20/M = **$0.96**
+
+**合計料金 = $0.50 + $0.96 = $1.46**
+
+（Batch APIの割引や、長文コンテキスト時の割増（27.2万トークン超で2倍/1.5倍）は考慮していません）
+
+## 参照URL
+
+- [GPT-5.6 Luna Model | OpenAI API](https://developers.openai.com/api/docs/models/gpt-5.6-luna)
+- [Pricing | OpenAI API](https://developers.openai.com/api/docs/pricing)
+- [Advancing the price-performance frontier with GPT-5.6 | OpenAI](https://openai.com/index/advancing-the-price-performance-frontier-with-gpt-5-6)
+[使用量] ターン: 7, 入力: 168,755トークン, 出力: 1,238トークン, 料金: $0.1556
+(exit: 0)
