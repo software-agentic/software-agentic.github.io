@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}ダッシュボード | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">ダッシュボード</h1>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="text-muted small">登録部品数</div>
+        <div class="stat-value">{{ part_count }}</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100"><div class="card-body">
+        <div class="text-muted small">総在庫数</div>
+        <div class="stat-value">{{ total_quantity }}</div>
+      </div></div>
+    </div>
+    {# FR-INV-02: 在庫金額の合計 #}
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100 border-primary"><div class="card-body">
+        <div class="text-muted small">在庫金額合計</div>
+        <div class="stat-value text-primary">{{ "{:,}".format(total_value) }} 円</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card stat-card h-100 {% if zero_parts %}border-warning{% endif %}"><div class="card-body">
+        <div class="text-muted small">在庫ゼロ部品</div>
+        <div class="stat-value {% if zero_parts %}text-warning{% endif %}">{{ zero_parts|length }}</div>
+      </div></div>
+    </div>
+  </div>
+
+  {% if zero_parts %}
+    {# FR-INV-03 #}
+    <div class="alert alert-warning">
+      <strong>在庫ゼロの部品があります:</strong>
+      {{ zero_parts|map(attribute='name')|join('、') }}
+    </div>
+  {% endif %}
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="btn btn-success" href="{{ url_for('inventory.stock_in') }}">入庫する</a>
+    <a class="btn btn-warning" href="{{ url_for('inventory.stock_out') }}">出庫する</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('parts.create') }}">部品を登録</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('inventory.index') }}">在庫一覧</a>
+  </div>
+
+  <h2 class="h5">最近の入出庫（全 {{ tx_count }} 件）</h2>
+  <div class="table-responsive">
+    <table class="table table-sm table-striped align-middle bg-white">
+      <thead>
+        <tr><th>日時</th><th>部品名</th><th>種別</th><th class="text-end">数量</th><th>操作者</th></tr>
+      </thead>
+      <tbody>
+        {% for tx in recent %}
+          <tr>
+            <td>{{ tx.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ tx.part.name }}</td>
+            <td>
+              <span class="badge bg-{{ 'success' if tx.tx_type == TX_IN else 'warning text-dark' }}">
+                {{ tx.type_label }}
+              </span>
+            </td>
+            <td class="text-end">{{ tx.quantity }}</td>
+            <td>{{ tx.user.username }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center text-muted">入出庫履歴はまだありません。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

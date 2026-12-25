@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}ログイン{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <section class="login-intro" aria-labelledby="login-heading">
+    <p class="eyebrow">SRS-ZAIKO-001</p>
+    <h1 id="login-heading">部品の動きを、<br>一つの台帳に。</h1>
+    <p>入庫から出庫までの履歴を残し、現在庫をいつでも正確に把握します。</p>
+  </section>
+  <section class="panel login-panel" aria-labelledby="form-heading">
+    <h2 id="form-heading" class="h4">ログイン</h2>
+    <p class="text-secondary">発行されたユーザー名とパスワードを入力してください。</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ next_url or '' }}">
+      <div><label class="form-label" for="username">ユーザー名 <span class="required">必須</span></label><input class="form-control" id="username" name="username" required autofocus autocomplete="username"></div>
+      <div><label class="form-label" for="password">パスワード <span class="required">必須</span></label><input class="form-control" id="password" name="password" type="password" required autocomplete="current-password"></div>
+      <button class="btn btn-primary btn-lg w-100" type="submit">ログイン</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+

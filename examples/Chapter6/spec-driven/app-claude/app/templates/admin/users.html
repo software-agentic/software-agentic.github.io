@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}ユーザー管理 | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">ユーザー管理</h1>
+
+  {# FR-ADM-01 #}
+  <div class="card mb-4">
+    <div class="card-header">ユーザー追加</div>
+    <div class="card-body">
+      <form method="post" action="{{ url_for('admin.create_user') }}" class="row g-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="col-12 col-md-3">
+          <label for="username" class="form-label">ユーザー名</label>
+          <input type="text" class="form-control" id="username" name="username" required maxlength="64" />
+        </div>
+        <div class="col-12 col-md-3">
+          <label for="password" class="form-label">パスワード（6文字以上）</label>
+          <input type="password" class="form-control" id="password" name="password" minlength="6" required autocomplete="new-password" />
+        </div>
+        <div class="col-12 col-md-3">
+          <label for="password_confirm" class="form-label">パスワード（確認）</label>
+          <input type="password" class="form-control" id="password_confirm" name="password_confirm" minlength="6" required autocomplete="new-password" />
+        </div>
+        <div class="col-12 col-md-3 d-flex align-items-end gap-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="is_admin" name="is_admin" value="1" />
+            <label class="form-check-label" for="is_admin">管理者</label>
+          </div>
+          <button type="submit" class="btn btn-primary">追加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle bg-white">
+      <thead>
+        <tr><th>ユーザー名</th><th>権限</th><th>作成日</th><th>パスワードリセット</th><th>削除</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>{{ user.username }}{% if user.id == me.id %}<span class="badge bg-secondary ms-1">自分</span>{% endif %}</td>
+            <td>{{ '管理者' if user.is_admin else '一般' }}</td>
+            <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+            <td>
+              {# FR-ADM-03 #}
+              <form
+                method="post"
+                action="{{ url_for('admin.reset_password', user_id=user.id) }}"
+                class="d-flex gap-1"
+                onsubmit="return confirm('「{{ user.username }}」のパスワードをリセットします。よろしいですか？');"
+              >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="password" class="form-control form-control-sm" name="password" placeholder="新しいパスワード" minlength="6" required autocomplete="new-password" style="min-width: 10rem" />
+                <button type="submit" class="btn btn-sm btn-outline-primary">リセット</button>
+              </form>
+            </td>
+            <td>
+              {# FR-ADM-02: 自分以外を削除できる #}
+              {% if user.id != me.id %}
+                <form
+                  method="post"
+                  action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                  onsubmit="return confirm('ユーザー「{{ user.username }}」を削除します。よろしいですか？');"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
+                </form>
+              {% else %}
+                <span class="text-muted small">－</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

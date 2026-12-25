@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}ログイン | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h1 class="h4 mb-3 text-center">ログイン</h1>
+          {# FR-AUTH-01 #}
+          <form method="post" action="{{ url_for('auth.login') }}{% if request.args.get('next') %}?next={{ request.args.get('next')|urlencode }}{% endif %}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="mb-3">
+              <label for="username" class="form-label">ユーザー名</label>
+              <input
+                type="text"
+                class="form-control"
+                id="username"
+                name="username"
+                value="{{ username }}"
+                autocomplete="username"
+                required
+                autofocus
+              />
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">パスワード</label>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary w-100">ログイン</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

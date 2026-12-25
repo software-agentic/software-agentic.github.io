@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ '部品編集' if part else '部品登録' }} | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">{{ '部品編集' if part else '部品登録' }}</h1>
+  <div class="card">
+    <div class="card-body">
+      {# FR-PART-01 / FR-PART-02 #}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="mb-3">
+          <label for="name" class="form-label">部品名 <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="name" name="name" value="{{ form.name }}" required maxlength="128" />
+        </div>
+        <div class="mb-3">
+          <label for="part_number" class="form-label">型番 <span class="text-danger">*</span>（一意）</label>
+          <input type="text" class="form-control" id="part_number" name="part_number" value="{{ form.part_number }}" required maxlength="128" />
+        </div>
+        <div class="mb-3">
+          <label for="unit_price" class="form-label">単価（円）</label>
+          <input type="number" class="form-control" id="unit_price" name="unit_price" value="{{ form.unit_price }}" min="0" step="1" inputmode="numeric" />
+        </div>
+        <div class="mb-3">
+          <label for="note" class="form-label">備考</label>
+          <textarea class="form-control" id="note" name="note" rows="3">{{ form.note }}</textarea>
+        </div>
+        {% if part %}
+          <p class="text-muted small">
+            在庫数は入出庫履歴から自動計算されます（直接編集はできません）。現在庫: {{ part.stock }}
+          </p>
+        {% endif %}
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary">{{ '更新' if part else '登録' }}</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('parts.index') }}">キャンセル</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

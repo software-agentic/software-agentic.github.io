@@ -1,0 +1,6 @@
+{% if transactions %}
+<div class="table-responsive"><table class="table align-middle history-table"><thead><tr><th scope="col">操作日時</th><th scope="col">部品</th><th scope="col">種別</th><th scope="col" class="text-end">数量</th><th scope="col">操作者</th><th scope="col">備考</th></tr></thead><tbody>
+{% for tx in transactions %}<tr><td data-label="操作日時"><time datetime="{{ tx['occurred_at'] }}">{{ tx['occurred_at'] }}</time></td><td data-label="部品"><strong>{{ tx['model_number'] }}</strong><span class="part-name">{{ tx['name'] }}</span></td><td data-label="種別"><span class="kind-label kind-{{ tx['kind']|lower }}">{{ '入庫' if tx['kind'] == 'IN' else '出庫' }}</span></td><td data-label="数量" class="text-end"><strong>{{ tx['quantity'] }}</strong> 個</td><td data-label="操作者">{{ tx['username'] }}</td><td data-label="備考">{{ tx['note'] or '—' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty-state compact"><p>表示できる入出庫履歴はありません。</p></div>{% endif %}
+

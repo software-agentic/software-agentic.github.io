@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}在庫一覧{% endblock %} | PARTS LEDGER</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">本文へ移動</a>
+  {% if g.user %}
+  <header class="app-header">
+    <nav class="navbar navbar-expand-lg" aria-label="メイン">
+      <div class="container-xl">
+        <a class="navbar-brand" href="{{ url_for('main.dashboard') }}"><span class="brand-mark" aria-hidden="true">PL</span><span>PARTS LEDGER<small>部品在庫台帳</small></span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="メニューを開閉"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="main-nav">
+          <ul class="navbar-nav ms-auto align-items-lg-center">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.dashboard') }}">在庫一覧</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.parts') }}">部品マスタ</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.history') }}">入出庫履歴</a></li>
+            {% if g.user['is_admin'] %}<li class="nav-item"><a class="nav-link" href="{{ url_for('main.users') }}">ユーザー管理</a></li>{% endif %}
+            <li class="nav-item user-label"><span>{{ g.user['username'] }}{% if g.user['is_admin'] %}（管理者）{% endif %}</span></li>
+            <li class="nav-item">
+              <form action="{{ url_for('main.logout') }}" method="post" data-confirm="ログアウトしますか？" data-confirm-action="ログアウト">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-outline-secondary btn-sm" type="submit">ログアウト</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+  {% endif %}
+  <main id="main" class="container-xl page-shell" tabindex="-1">
+    <div class="flash-stack" aria-live="polite" aria-atomic="true">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="{% if category == 'danger' %}alert{% else %}status{% endif %}">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="通知を閉じる"></button></div>
+    {% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title" class="h5">操作の確認</h2>
+      <p id="confirm-message"></p>
+      <div class="dialog-actions"><button class="btn btn-outline-secondary" value="cancel">キャンセル</button><button id="confirm-accept" class="btn btn-danger" value="confirm">実行する</button></div>
+    </form>
+  </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}CSV一括登録 | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">CSV一括登録</h1>
+  <div class="card">
+    <div class="card-body">
+      {# FR-PART-05 #}
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="mb-3">
+          <label for="file" class="form-label">CSVファイル</label>
+          <input type="file" class="form-control" id="file" name="file" accept=".csv,text/csv" required />
+          <div class="form-text">
+            列の順序: 部品名, 型番, 単価, 備考（1行目のヘッダーは省略可）<br />
+            文字コードは UTF-8（BOM付き含む）と Shift-JIS を自動判定します。<br />
+            既に登録済みの型番を含む行はスキップされます。
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary">アップロード</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('parts.download_template') }}">テンプレートをダウンロード</a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('parts.index') }}">戻る</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

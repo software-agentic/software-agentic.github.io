@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}CSV一括登録{% endblock %}
+{% block content %}<div class="narrow-page"><div class="page-heading"><div><p class="eyebrow">BULK IMPORT</p><h1>CSV一括登録</h1><p>UTF-8（BOM付き可）またはShift-JISのCSVに対応しています。</p></div></div>
+<section class="panel form-stack"><div class="instruction-box"><h2 class="h5">CSVの列</h2><p><code>部品名,型番,単価,備考</code></p><p>同じ型番は登録せず、自動的にスキップします。</p><a href="{{ url_for('main.csv_template') }}">CSVテンプレートをダウンロード</a></div>
+<form method="post" enctype="multipart/form-data" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div><label class="form-label" for="csv_file">CSVファイル <span class="required">必須</span></label><input class="form-control" type="file" id="csv_file" name="csv_file" accept=".csv,text/csv" required aria-describedby="file-help"><div id="file-help" class="form-text">最大2MB</div></div><div class="form-actions"><a class="btn btn-outline-secondary" href="{{ url_for('main.parts') }}">キャンセル</a><button class="btn btn-primary" type="submit">アップロードして登録</button></div></form></section></div>{% endblock %}
+

@@ -1,0 +1,44 @@
+/* NFR-USA-02: スマートフォン（幅375px以上）でのタップ操作に配慮したサイズ調整 */
+:root {
+  --tap-target: 44px;
+}
+
+.btn,
+.form-control,
+.form-select {
+  min-height: var(--tap-target);
+}
+
+.btn-sm {
+  min-height: 38px;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table-responsive {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* FR-INV-03: 在庫ゼロの警告表示 */
+.stock-zero {
+  background-color: #fff3cd !important;
+}
+
+.stat-card .stat-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+  body {
+    font-size: 0.95rem;
+  }
+  .container {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}

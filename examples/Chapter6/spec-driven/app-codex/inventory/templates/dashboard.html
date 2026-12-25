@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}在庫一覧{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">INVENTORY</p><h1>在庫一覧</h1><p>入出庫履歴から算出した現在の在庫です。</p></div><a class="btn btn-primary" href="{{ url_for('main.part_new') }}">部品を登録</a></div>
+<section class="ledger-strip" aria-label="在庫サマリー">
+  <div><span>在庫金額 合計</span><strong>¥{{ '{:,}'.format(total_value) }}</strong></div>
+  <div><span>現在庫 合計</span><strong>{{ '{:,}'.format(total_stock) }}<small> 個</small></strong></div>
+  <div><span>在庫ゼロ</span><strong>{{ zero_count }}<small> 品目</small></strong></div>
+</section>
+<section class="panel" aria-labelledby="inventory-heading">
+  <div class="section-heading"><h2 id="inventory-heading">全部品</h2><span class="count-label">{{ parts|length }} 品目</span></div>
+  {% if parts %}
+  <div class="table-responsive"><table class="table ledger-table align-middle"><thead><tr><th scope="col">型番 / 部品名</th><th scope="col" class="text-end">現在庫</th><th scope="col" class="text-end">単価</th><th scope="col" class="text-end">在庫金額</th><th scope="col">操作</th></tr></thead><tbody>
+  {% for part in parts %}<tr class="{% if part['stock'] == 0 %}stock-zero{% endif %}"><td data-label="部品"><strong class="model-number">{{ part['model_number'] }}</strong><span class="part-name">{{ part['name'] }}</span></td><td data-label="現在庫" class="text-end"><span class="stock-quantity">{{ part['stock'] }}</span> 個 {% if part['stock'] == 0 %}<span class="badge text-bg-warning">在庫ゼロ</span>{% endif %}</td><td data-label="単価" class="text-end">¥{{ '{:,}'.format(part['unit_price']) }}</td><td data-label="在庫金額" class="text-end fw-semibold">¥{{ '{:,}'.format(part['stock_value']) }}</td><td data-label="操作"><div class="action-group"><a class="btn btn-sm btn-success" href="{{ url_for('main.stock', part_id=part['id'], kind='in') }}">入庫</a><a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.stock', part_id=part['id'], kind='out') }}">出庫</a></div></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><h3>部品がまだありません</h3><p>最初の部品を登録すると、ここに在庫が表示されます。</p><a class="btn btn-primary" href="{{ url_for('main.part_new') }}">最初の部品を登録</a></div>{% endif %}
+</section>
+<section class="panel recent-panel" aria-labelledby="recent-heading"><div class="section-heading"><h2 id="recent-heading">最近の入出庫</h2><a href="{{ url_for('main.history') }}">すべて見る</a></div>{% include '_transactions.html' %}</section>
+{% endblock %}
+

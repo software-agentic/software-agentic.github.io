@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}入出庫履歴 | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">入出庫履歴</h1>
+
+  {# FR-HIS-02: 部品・種別で絞り込み #}
+  <form class="row g-2 mb-3" method="get" action="{{ url_for('history.index') }}">
+    <div class="col-12 col-md-5">
+      <label class="form-label visually-hidden" for="part_id">部品</label>
+      <select class="form-select" id="part_id" name="part_id">
+        <option value="">すべての部品</option>
+        {% for part in parts %}
+          <option value="{{ part.id }}" {% if part_id == part.id|string %}selected{% endif %}>
+            {{ part.name }}（{{ part.part_number }}）
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label visually-hidden" for="tx_type">種別</label>
+      <select class="form-select" id="tx_type" name="tx_type">
+        <option value="">入庫・出庫すべて</option>
+        <option value="{{ TX_IN }}" {% if tx_type == TX_IN %}selected{% endif %}>入庫のみ</option>
+        <option value="{{ TX_OUT }}" {% if tx_type == TX_OUT %}selected{% endif %}>出庫のみ</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2"><button class="btn btn-outline-primary w-100" type="submit">絞り込み</button></div>
+    <div class="col-6 col-md-2"><a class="btn btn-outline-secondary w-100" href="{{ url_for('history.index') }}">クリア</a></div>
+  </form>
+
+  <p class="text-muted small">新着順に最新 {{ limit }} 件まで表示します（{{ transactions|length }} 件表示中）。</p>
+
+  {# FR-HIS-01 #}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle bg-white">
+      <thead>
+        <tr>
+          <th>操作日時</th><th>部品名</th><th>型番</th><th>種別</th>
+          <th class="text-end">数量</th><th>操作者</th><th>備考</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+          <tr>
+            <td>{{ tx.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td>{{ tx.part.name }}</td>
+            <td>{{ tx.part.part_number }}</td>
+            <td>
+              <span class="badge bg-{{ 'success' if tx.tx_type == TX_IN else 'warning text-dark' }}">
+                {{ tx.type_label }}
+              </span>
+            </td>
+            <td class="text-end">{{ tx.quantity }}</td>
+            <td>{{ tx.user.username }}</td>
+            <td class="text-truncate" style="max-width: 16rem">{{ tx.note }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted">該当する履歴はありません。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-muted small">入出庫履歴は監査証跡として保持され、削除できません。</p>
+{% endblock %}
