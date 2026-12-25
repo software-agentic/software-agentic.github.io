@@ -1,0 +1,11 @@
+node_modules
+.next
+.env
+*.db
+*.db-journal
+prisma/*.db*
+next-env.d.ts
+.DS_Store
+test-results
+playwright-report
+tsconfig.tsbuildinfo
