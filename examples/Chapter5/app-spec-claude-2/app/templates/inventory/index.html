@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}在庫一覧 | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">在庫一覧</h1>
+    <div class="d-flex gap-2">
+      <a class="btn btn-success" href="{{ url_for('inventory.stock_in') }}">入庫</a>
+      <a class="btn btn-warning" href="{{ url_for('inventory.stock_out') }}">出庫</a>
+    </div>
+  </div>
+
+  <form class="row g-2 mb-3" method="get" action="{{ url_for('inventory.index') }}">
+    <div class="col-12 col-sm-8 col-md-6">
+      <label class="visually-hidden" for="q">キーワード</label>
+      <input type="search" class="form-control" id="q" name="q" value="{{ keyword }}" placeholder="部品名または型番で検索" />
+    </div>
+    <div class="col-6 col-sm-2"><button class="btn btn-outline-primary w-100" type="submit">検索</button></div>
+    <div class="col-6 col-sm-2"><a class="btn btn-outline-secondary w-100" href="{{ url_for('inventory.index') }}">クリア</a></div>
+  </form>
+
+  {# FR-INV-01 / FR-INV-02 #}
+  <div class="alert alert-primary">
+    在庫金額合計: <strong>{{ "{:,}".format(total_value) }} 円</strong>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle bg-white">
+      <thead>
+        <tr>
+          <th>部品名</th><th>型番</th><th class="text-end">単価</th>
+          <th class="text-end">在庫数</th><th class="text-end">在庫金額</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          {# FR-INV-03: 在庫ゼロを視覚的に区別 #}
+          <tr class="{% if row.stock <= 0 %}stock-zero{% endif %}">
+            <td>{{ row.part.name }}</td>
+            <td>{{ row.part.part_number }}</td>
+            <td class="text-end">{{ "{:,}".format(row.part.unit_price) }} 円</td>
+            <td class="text-end">
+              {{ row.stock }}
+              {% if row.stock <= 0 %}
+                <span class="badge bg-warning text-dark">在庫なし</span>
+              {% endif %}
+            </td>
+            <td class="text-end">{{ "{:,}".format(row.value) }} 円</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-success" href="{{ url_for('inventory.stock_in', part_id=row.part.id) }}">入庫</a>
+                <a class="btn btn-sm btn-outline-warning" href="{{ url_for('inventory.stock_out', part_id=row.part.id) }}">出庫</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('history.index', part_id=row.part.id) }}">履歴</a>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted">部品が登録されていません。</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if rows %}
+        <tfoot>
+          <tr class="table-light">
+            <th colspan="4" class="text-end">合計</th>
+            <th class="text-end">{{ "{:,}".format(total_value) }} 円</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      {% endif %}
+    </table>
+  </div>
+{% endblock %}

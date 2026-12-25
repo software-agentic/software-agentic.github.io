@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}部品マスタ | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">部品マスタ</h1>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{{ url_for('parts.create') }}">部品を登録</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('parts.import_csv') }}">CSV一括登録</a>
+      {# FR-PART-06 #}
+      <a class="btn btn-outline-secondary" href="{{ url_for('parts.download_template') }}">CSVテンプレート</a>
+    </div>
+  </div>
+
+  {# FR-PART-04: 部品名・型番のキーワード検索 #}
+  <form class="row g-2 mb-3" method="get" action="{{ url_for('parts.index') }}">
+    <div class="col-12 col-sm-8 col-md-6">
+      <label class="visually-hidden" for="q">キーワード</label>
+      <input type="search" class="form-control" id="q" name="q" value="{{ keyword }}" placeholder="部品名または型番で検索" />
+    </div>
+    <div class="col-6 col-sm-2"><button class="btn btn-outline-primary w-100" type="submit">検索</button></div>
+    <div class="col-6 col-sm-2"><a class="btn btn-outline-secondary w-100" href="{{ url_for('parts.index') }}">クリア</a></div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle bg-white">
+      <thead>
+        <tr>
+          <th>部品名</th><th>型番</th><th class="text-end">単価</th>
+          <th class="text-end">在庫数</th><th>備考</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for part in parts %}
+          {% set stock = stocks.get(part.id, 0) %}
+          <tr class="{% if stock <= 0 %}stock-zero{% endif %}">
+            <td>{{ part.name }}</td>
+            <td>{{ part.part_number }}</td>
+            <td class="text-end">{{ "{:,}".format(part.unit_price) }} 円</td>
+            <td class="text-end">
+              {{ stock }}
+              {% if stock <= 0 %}<span class="badge bg-warning text-dark">在庫なし</span>{% endif %}
+            </td>
+            <td class="text-truncate" style="max-width: 16rem">{{ part.note }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('parts.edit', part_id=part.id) }}">編集</a>
+                {# FR-PART-03 / NFR-USA-04: 削除前に確認ダイアログ #}
+                <form
+                  method="post"
+                  action="{{ url_for('parts.delete', part_id=part.id) }}"
+                  onsubmit="return confirm('部品「{{ part.name }}」を削除します。よろしいですか？');"
+                >
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted">部品が登録されていません。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}在庫金額照会 | 部品在庫管理システム{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">在庫金額照会（指定日時点）</h1>
+
+  <form class="row g-2 mb-3" method="get" action="{{ url_for('inventory.valuation') }}">
+    <div class="col-12 col-sm-6 col-md-4">
+      <label class="visually-hidden" for="date">日付</label>
+      <input type="date" class="form-control" id="date" name="date" value="{{ date }}" />
+    </div>
+    <div class="col-6 col-sm-3 col-md-2">
+      <button class="btn btn-primary w-100" type="submit">照会</button>
+    </div>
+  </form>
+
+  {% if result %}
+    <div class="alert alert-primary">
+      {{ result.as_of.isoformat() }} 時点の在庫金額合計: <strong>{{ "{:,}".format(result.total_value) }} 円</strong>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-striped align-middle bg-white">
+        <thead>
+          <tr>
+            <th>部品名</th><th>型番</th><th class="text-end">単価</th>
+            <th class="text-end">在庫数</th><th class="text-end">在庫金額</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in result.rows %}
+            <tr class="{% if row.quantity <= 0 %}stock-zero{% endif %}">
+              <td>{{ row.part.name }}</td>
+              <td>{{ row.part.part_number }}</td>
+              <td class="text-end">{{ "{:,}".format(row.unit_price) }} 円</td>
+              <td class="text-end">{{ row.quantity }}</td>
+              <td class="text-end">{{ "{:,}".format(row.value) }} 円</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center text-muted">指定日時点で登録されている部品がありません。</td></tr>
+          {% endfor %}
+        </tbody>
+        {% if result.rows %}
+          <tfoot>
+            <tr class="table-light">
+              <th colspan="4" class="text-end">合計</th>
+              <th class="text-end">{{ "{:,}".format(result.total_value) }} 円</th>
+            </tr>
+          </tfoot>
+        {% endif %}
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}
