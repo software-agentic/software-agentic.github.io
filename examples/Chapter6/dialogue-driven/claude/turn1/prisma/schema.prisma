@@ -1,0 +1,70 @@
+// 部品在庫管理アプリ データモデル
+// DB: SQLite（Railway の Persistent Volume 上に配置）
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// 部品マスタ。現在庫数（quantity）は入出庫の結果としてトランザクション内で更新する。
+model Part {
+  id           String   @id @default(cuid())
+  /// 型番（部署内で一意）
+  partNumber   String   @unique
+  /// 部品名
+  name         String
+  /// カテゴリ（任意の自由入力。例: 抵抗、コネクタ、工具）
+  category     String   @default("")
+  /// メーカー名
+  maker        String   @default("")
+  /// 単価（円）。小数を避けるため整数（円）で保持する
+  unitPrice    Int      @default(0)
+  /// 数え方の単位（個、m、箱 など）
+  unit         String   @default("個")
+  /// 現在庫数
+  quantity     Int      @default(0)
+  /// 発注点。quantity <= threshold で「要発注」として警告表示する
+  threshold    Int      @default(0)
+  /// 保管場所（棚番号など）
+  location     String   @default("")
+  /// 備考
+  note         String   @default("")
+  /// 論理削除フラグ（履歴を残すため物理削除しない）
+  archived     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  transactions Transaction[]
+
+  @@index([archived, name])
+  @@index([archived, partNumber])
+}
+
+// NOTE: SQLite は enum 非対応のため、取引種別（type）は String で表現する。
+
+/// 入出庫履歴。1 レコード＝1 回の入庫・出庫・棚卸調整。
+model Transaction {
+  id         String   @id @default(cuid())
+  partId     String
+  part       Part     @relation(fields: [partId], references: [id])
+  /// "IN"（入庫） | "OUT"（出庫） | "ADJUST"（棚卸調整）
+  type       String
+  /// 変動数（常に正の数。ADJUST は差分を符号付きで保持するため負も許容）
+  quantity   Int
+  /// この取引時点の単価（円）。入庫時に単価が変わっても履歴に残す
+  unitPrice  Int      @default(0)
+  /// 操作後の在庫数（監査用スナップショット）
+  balance    Int      @default(0)
+  /// 操作者名
+  userName   String
+  /// 用途・発注先などのメモ
+  note       String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([partId, createdAt])
+  @@index([createdAt])
+}
