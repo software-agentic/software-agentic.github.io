@@ -1,0 +1,10 @@
+{
+  "name": "部品在庫管理",
+  "short_name": "部品在庫",
+  "description": "部署で共有する部品の在庫・入出庫履歴を管理します",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
