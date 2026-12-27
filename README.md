@@ -16,12 +16,12 @@
 
 (随時掲載予定)
 
-## サンプルコード
+## サンプルコードおよび関連資料
 
 - Chapter 1. 生成AIとエージェンティックAIの基礎
 - Chapter 2. エージェント時代の開発プロセスとマネジメント
 - Chapter 3. [エージェンティックAIによる企画](https://github.com/software-agentic/software-agentic.github.io/tree/main/examples/Chapter03/)（[一括ダウンロード](https://github.com/software-agentic/software-agentic.github.io/releases/latest/download/Chapter03.zip)）
-- Chapter 4. エージェンティックAIによる要求工学
+- Chapter 4. [エージェンティックAIによる要求工学](https://github.com/software-agentic/software-agentic.github.io/tree/main/examples/Chapter04/)（[一括ダウンロード](https://github.com/software-agentic/software-agentic.github.io/releases/latest/download/Chapter04.zip)）
 - Chapter 5. [エージェンティックAIによる設計](https://github.com/software-agentic/software-agentic.github.io/tree/main/examples/Chapter05/)（[一括ダウンロード](https://github.com/software-agentic/software-agentic.github.io/releases/latest/download/Chapter05.zip)）
 - Chapter 6. [エージェンティックAIによる実装](https://github.com/software-agentic/software-agentic.github.io/tree/main/examples/Chapter06/)（[一括ダウンロード](https://github.com/software-agentic/software-agentic.github.io/releases/latest/download/Chapter06.zip)）
 - Chapter 7. エージェンティックAIによるテスト
